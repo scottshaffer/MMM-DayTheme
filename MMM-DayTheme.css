@@ -1,0 +1,78 @@
+/* MMM-DayTheme: a page background for the day of the week, pastel by day, dark by night.
+ * The colors come from the module (--day-* and --night-* on <html>).
+ * Pastel while the page is in day mode (body.mm-day), or always with applyWhen "always".
+ * Dark version from sunset to sunrise; with night: false the page keeps custom.css at night.
+ * Static gradients only, so it is cheap on a Pi.
+ */
+
+html[data-day-theme-when="always"],
+html[data-day-theme-when="day"]:has(> body.mm-day) {
+  background:
+    radial-gradient(900px 600px at 15% 20%, color-mix(in srgb, var(--day-glow) 70%, transparent) 0%, transparent 65%),
+    radial-gradient(800px 700px at 85% 80%, color-mix(in srgb, var(--day-glow) 55%, transparent) 0%, transparent 65%),
+    radial-gradient(700px 500px at 60% 5%, rgba(255, 255, 255, 0.65) 0%, transparent 60%),
+    var(--day-bg);
+  background-attachment: fixed;
+}
+
+/* The circles behind the glass, in the day's color, softer than the night ones */
+html[data-day-theme-when="always"]::before,
+html[data-day-theme-when="day"]:has(> body.mm-day)::before {
+  opacity: 0.45;
+  background:
+    radial-gradient(circle 190px at 21% 66%, var(--day-dot) 99%, transparent 100%),
+    radial-gradient(circle 150px at 65% 25%, color-mix(in srgb, var(--day-dot) 75%, white) 99%, transparent 100%),
+    radial-gradient(circle 130px at 85% 71%, color-mix(in srgb, var(--day-dot) 85%, var(--day-glow)) 99%, transparent 100%);
+}
+
+/* Tint the light glass of the Glass modules with the day's color too, so the big calendar
+   window doesn't wash it out. Day mode only: the night cards keep their own look. */
+html[data-day] body.mm-day .gmc-window {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.38)) padding-box,
+    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--day-glow) 55%, transparent), transparent 70%) padding-box,
+    radial-gradient(80% 80% at 100% 100%, color-mix(in srgb, var(--day-dot) 30%, transparent), transparent 70%) padding-box,
+    linear-gradient(color-mix(in srgb, var(--day-bg) 45%, transparent), color-mix(in srgb, var(--day-bg) 45%, transparent)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--day-dot) 70%, transparent), rgba(255, 255, 255, 0.5) 35%, rgba(255, 255, 255, 0.4) 65%, color-mix(in srgb, var(--day-dot) 60%, transparent)) border-box;
+}
+
+html[data-day] body.mm-day .gmc-window::after {
+  background:
+    radial-gradient(260px 260px at calc(100% - 230px) 210px, color-mix(in srgb, var(--day-dot) 45%, transparent), transparent 70%),
+    radial-gradient(300px 300px at 240px calc(100% - 200px), color-mix(in srgb, var(--day-glow) 60%, transparent), transparent 70%);
+}
+
+/* === Night: the dark version of the day's color, from sunset to sunrise ===
+   On while day mode is off (no body.mm-day) unless the night option is false. */
+html[data-day-theme-night="on"][data-day-theme-when="day"]:has(> body:not(.mm-day)) {
+  background:
+    radial-gradient(900px 600px at 15% 20%, var(--night-glow) 0%, transparent 60%),
+    radial-gradient(800px 700px at 85% 75%, var(--night-glow2) 0%, transparent 60%),
+    radial-gradient(600px 500px at 60% 10%, var(--night-glow3) 0%, transparent 60%),
+    linear-gradient(135deg, var(--night-base), var(--night-base2) 50%, var(--night-base));
+  background-attachment: fixed;
+}
+
+html[data-day-theme-night="on"][data-day-theme-when="day"]:has(> body:not(.mm-day))::before {
+  opacity: 0.55;
+  background:
+    radial-gradient(circle 190px at 21% 66%, var(--night-dot) 99%, transparent 100%),
+    radial-gradient(circle 150px at 65% 25%, var(--night-dot2) 99%, transparent 100%),
+    radial-gradient(circle 130px at 85% 71%, var(--night-dot3) 99%, transparent 100%);
+}
+
+/* The calendar's dark glass carries its own blue tints; swap them for the night's colors */
+html[data-day-theme-night="on"][data-day-theme-when="day"] body:not(.mm-day) .gmc-window:not(.gmc-light) {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015) 40%, color-mix(in srgb, var(--night-base) 22%, transparent)) padding-box,
+    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--night-dot) 24%, transparent), transparent 70%) padding-box,
+    radial-gradient(80% 80% at 100% 100%, color-mix(in srgb, var(--night-dot2) 22%, transparent), transparent 70%) padding-box,
+    linear-gradient(color-mix(in srgb, var(--night-base2) 30%, transparent), color-mix(in srgb, var(--night-base2) 30%, transparent)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--night-dot) 75%, white), rgba(255, 255, 255, 0.10) 30%, rgba(255, 255, 255, 0.06) 62%, color-mix(in srgb, var(--night-dot2) 65%, transparent)) border-box;
+}
+
+html[data-day-theme-night="on"][data-day-theme-when="day"] body:not(.mm-day) .gmc-window:not(.gmc-light)::after {
+  background:
+    radial-gradient(260px 260px at calc(100% - 230px) 210px, color-mix(in srgb, var(--night-dot) 42%, transparent), transparent 70%),
+    radial-gradient(300px 300px at 240px calc(100% - 200px), color-mix(in srgb, var(--night-dot2) 38%, transparent), transparent 70%);
+}

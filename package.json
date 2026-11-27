@@ -1,0 +1,18 @@
+{
+  "name": "mmm-daytheme",
+  "version": "0.1.0",
+  "description": "MagicMirror helper that gives the page a different pastel background for each day of the week; pairs with the Glass modules' day mode.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scottshaffer/MMM-DayTheme.git"
+  },
+  "license": "MIT",
+  "keywords": ["MagicMirror", "theme", "background", "weekday", "glass"],
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
