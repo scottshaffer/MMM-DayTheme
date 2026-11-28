@@ -76,3 +76,69 @@ html[data-day-theme-night="on"][data-day-theme-when="day"] body:not(.mm-day) .gm
     radial-gradient(260px 260px at calc(100% - 230px) 210px, color-mix(in srgb, var(--night-dot) 42%, transparent), transparent 70%),
     radial-gradient(300px 300px at 240px calc(100% - 200px), color-mix(in srgb, var(--night-dot2) 38%, transparent), transparent 70%);
 }
+
+/* === Theme preview button (module with a position, e.g. "bottom_left") === */
+.MMM-DayTheme .dt-preview-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 22px 10px 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.MMM-DayTheme .dt-preview-button:active {
+  transform: scale(0.97);
+}
+
+.MMM-DayTheme .dt-icon {
+  font-size: 26px;
+  width: 30px;
+  text-align: center;
+  color: var(--night-dot, #a78bfa);
+}
+
+.MMM-DayTheme .dt-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.MMM-DayTheme .dt-label {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.MMM-DayTheme .dt-sub {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* While previewing, the day name is the main thing on the button */
+.MMM-DayTheme .dt-previewing .dt-label {
+  font-size: 30px;
+}
+
+body.mm-day .MMM-DayTheme .dt-preview-button {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.52));
+  box-shadow: 0 12px 30px rgba(30, 41, 80, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #1e293b;
+}
+
+body.mm-day .MMM-DayTheme .dt-icon {
+  color: var(--day-dot, #6366f1);
+}

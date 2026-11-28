@@ -32,13 +32,23 @@ No `npm install` needed.
 
 ## Configure
 
-The module shows nothing itself, so it needs no `position`:
+Give it a position to get the theme preview button there; leave the position out and it works
+without showing anything:
 
 ```js
 {
-  module: "MMM-DayTheme"
+  module: "MMM-DayTheme",
+  position: "bottom_left"
 },
 ```
+
+### Theme preview button
+
+Each tap shows the next theme with the day's name on the button: Sunday day, Sunday night,
+Monday day … Saturday night (14 in all). The background and every Glass card switch with it,
+so you see exactly what that day and night will look like. The tap after Saturday night goes
+back to the live theme, as does leaving it alone for two minutes (`previewTimeout`). Turn the
+button off with `previewButton: false`.
 
 Day and night follow the page's day mode (`body.mm-day`). Have MMM-GlassMonthlyCalendar set it
 for the whole page so the colors change at sunrise and sunset:
@@ -64,6 +74,8 @@ for the whole page so the colors change at sunrise and sunset:
 | `nightColors` | `{}` | A dark base color for any night, e.g. `{ sat: "#14123a" }`; its hue leads that night's washes and circles |
 | `dayparts` | `{ morning: 5, afternoon: 12, evening: 17, night: 21 }` | Hour each part of the day starts |
 | `updateInterval` | `60000` | How often it checks the time, ms |
+| `previewButton` | `true` | Show the theme preview button (needs a `position`) |
+| `previewTimeout` | `120` | Seconds without a tap before the preview goes back to live |
 
 The deeper shades for the color washes, the circles behind the glass and the whole night look
 are worked out from each pastel, so one color per day is all you set. Warm colors (sand,

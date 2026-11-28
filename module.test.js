@@ -111,3 +111,20 @@ test("a nightColors entry becomes the night base", () => {
   m.apply(new Date(2026, 10, 28, 22));
   assert.equal(props["--night-base"], "#14123a");
 });
+
+test("preview steps run Sunday day, Sunday night ... Saturday night", () => {
+  const { sandbox } = setup();
+  const step = (n) => vm.runInNewContext(`dtPreviewStep(${n})`, sandbox);
+  assert.deepEqual({ ...step(0) }, { step: 0, dayIndex: 0, night: false });
+  assert.deepEqual({ ...step(1) }, { step: 1, dayIndex: 0, night: true });
+  assert.deepEqual({ ...step(12) }, { step: 12, dayIndex: 6, night: false });
+  assert.deepEqual({ ...step(13) }, { step: 13, dayIndex: 6, night: true });
+});
+
+test("while previewing, the previewed day's colors are used", () => {
+  const { m, root, props, sandbox } = setup();
+  m.preview = vm.runInNewContext("dtPreviewStep(5)", sandbox); // Tuesday night
+  m.apply(new Date(2026, 10, 28, 10)); // a Saturday
+  assert.equal(root.dataset.day, "tue");
+  assert.equal(props["--day-bg"], "#FCE7DC");
+});

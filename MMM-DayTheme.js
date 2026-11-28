@@ -13,6 +13,12 @@
 /* global Module, Log */
 
 const DT_DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const DT_DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/* Preview step 0..13 -> Sunday day, Sunday night, Monday day ... Saturday night */
+function dtPreviewStep(step) {
+  return { step, dayIndex: Math.floor(step / 2), night: step % 2 === 1 };
+}
 
 Module.register("MMM-DayTheme", {
   defaults: {
@@ -29,7 +35,9 @@ Module.register("MMM-DayTheme", {
     night: true, // dark version of the day's color from sunset to sunrise; false keeps custom.css at night
     nightColors: {}, // optional dark base color per day, e.g. { sat: "#14123a" }; otherwise made from the pastel
     dayparts: { morning: 5, afternoon: 12, evening: 17, night: 21 }, // start hour of each part
-    updateInterval: 60 * 1000
+    updateInterval: 60 * 1000,
+    previewButton: true, // with a position (e.g. "bottom_left"), shows a button that steps through every theme
+    previewTimeout: 120 // seconds without a tap before the preview goes back to the live theme
   },
 
   getStyles() {
@@ -44,8 +52,89 @@ Module.register("MMM-DayTheme", {
 
   getDom() {
     const wrapper = document.createElement("div");
-    wrapper.style.display = "none";
+    if (!this.data.position || this.config.previewButton === false) {
+      wrapper.style.display = "none";
+      return wrapper;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dt-preview-button";
+    button.innerHTML = '<i class="fa-solid fa-palette dt-icon"></i><span class="dt-text"><span class="dt-label"></span><span class="dt-sub"></span></span>';
+    button.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.stepPreview();
+    });
+    wrapper.appendChild(button);
+    this.button = button;
+    this.renderButton();
     return wrapper;
+  },
+
+  /* ---- Theme preview: each tap shows the next theme, Sunday day, Sunday night ... Saturday
+     night, then back to live. While previewing, the page and every Glass card are held in the
+     previewed mode; when it ends, the live day/night state is put back exactly as it was. ---- */
+
+  stepPreview() {
+    const next = this.preview ? this.preview.step + 1 : 0;
+    if (next >= 14) {
+      this.endPreview();
+      return;
+    }
+    if (!this.preview) {
+      this.saved = { mmDay: document.body.classList.contains("mm-day"), lightEls: new Map() };
+      this.holdTimer = setInterval(() => this.holdMode(), 500);
+    }
+    this.preview = dtPreviewStep(next);
+    this.apply();
+    this.holdMode();
+    this.renderButton();
+    clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => this.endPreview(), (Number(this.config.previewTimeout) || 120) * 1000);
+  },
+
+  endPreview() {
+    if (!this.preview) return;
+    clearInterval(this.holdTimer);
+    clearTimeout(this.idleTimer);
+    this.preview = null;
+    document.body.classList.toggle("mm-day", this.saved.mmDay);
+    for (const [el, cls] of this.saved.lightEls) {
+      if (el.isConnected) el.classList.add(cls);
+    }
+    this.saved = null;
+    this.apply();
+    this.renderButton();
+  },
+
+  // Day: body.mm-day lights every Glass module. Night: also take off the modules' own light
+  // classes (remembered, to put back later). Repeated while previewing, since a card can
+  // re-render with its live class.
+  holdMode() {
+    if (!this.preview) return;
+    const day = !this.preview.night;
+    document.body.classList.toggle("mm-day", day);
+    if (day) return;
+    for (const cls of ["gc-light", "gt-light", "gmc-light"]) {
+      for (const el of document.querySelectorAll(`.${cls}`)) {
+        this.saved.lightEls.set(el, cls);
+        el.classList.remove(cls);
+      }
+    }
+  },
+
+  renderButton() {
+    if (!this.button) return;
+    const label = this.button.querySelector(".dt-label");
+    const sub = this.button.querySelector(".dt-sub");
+    if (this.preview) {
+      label.textContent = `${DT_DAY_NAMES[this.preview.dayIndex]} \u00b7 ${this.preview.night ? "Night" : "Day"}`;
+      sub.textContent = this.preview.step === 13 ? "Tap to go back to live" : `Theme ${this.preview.step + 1} of 14 \u00b7 tap for next`;
+      this.button.classList.add("dt-previewing");
+    } else {
+      label.textContent = "Preview themes";
+      sub.textContent = "Tap to step through each day";
+      this.button.classList.remove("dt-previewing");
+    }
   },
 
   daypart(hour) {
@@ -58,7 +147,7 @@ Module.register("MMM-DayTheme", {
 
   apply(now = new Date()) {
     const root = document.documentElement;
-    const day = DT_DAY_KEYS[now.getDay()];
+    const day = DT_DAY_KEYS[this.preview ? this.preview.dayIndex : now.getDay()];
     const colors = Object.assign({}, this.defaults.colors, this.config.colors);
     const shades = dtDayShades(colors[day]);
 
@@ -146,5 +235,5 @@ function dtHslString(h, s, l) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { dtDayShades, dtNightShades, dtParseHex, dtRgbToHsl, DT_DAY_KEYS };
+  module.exports = { dtPreviewStep, dtDayShades, dtNightShades, dtParseHex, dtRgbToHsl, DT_DAY_KEYS };
 }
