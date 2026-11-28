@@ -90,6 +90,8 @@ html[data-daypart="evening"]::before { opacity: 0.3; }
 ```sh
 npm test
 ```
+## CREDIT
+This module was written by Claude Opus
 
 ## License
 
