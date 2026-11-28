@@ -142,3 +142,95 @@ body.mm-day .MMM-DayTheme .dt-preview-button {
 body.mm-day .MMM-DayTheme .dt-icon {
   color: var(--day-dot, #6366f1);
 }
+
+/* === HDR (hdr: true) ===
+   On an HDR display near-white is driven to full brightness, so the light glass would melt
+   into the page. By day the cards become tinted glass that is only a little lighter than the
+   (now deeper) page, with a colored edge and a firmer shadow. Dark text stays as it is.
+   Night is unchanged. */
+/* Firmer text: HDR lifts mid-greys toward white */
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassClock,
+html[data-day-theme-hdr="on"] .MMM-GlassClock.gc-light,
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassTempest,
+html[data-day-theme-hdr="on"] .MMM-GlassTempest.gt-light,
+html[data-day-theme-hdr="on"] body.mm-day .gmc-window {
+  --mm-text: #0f172a;
+  --mm-text-2: #334155;
+  --gmc-text: #0f172a;
+  --gmc-text-2: #334155;
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassTempest .temp-feels,
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassTempest .forecast-name,
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassTempest .footer,
+html[data-day-theme-hdr="on"] body.mm-day .MMM-DayTheme .dt-sub {
+  color: #334155;
+  opacity: 1;
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassClock.glass-card,
+html[data-day-theme-hdr="on"] .MMM-GlassClock.glass-card.gc-light,
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassTempest.glass-card,
+html[data-day-theme-hdr="on"] .MMM-GlassTempest.glass-card.gt-light {
+  border-color: color-mix(in srgb, var(--day-dot) 60%, white);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.10)),
+    linear-gradient(color-mix(in srgb, var(--day-bg) 55%, transparent), color-mix(in srgb, var(--day-bg) 55%, transparent));
+  box-shadow:
+    0 16px 40px color-mix(in srgb, var(--day-dot) 35%, rgba(20, 30, 50, 0.35)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px color-mix(in srgb, var(--day-dot) 30%, transparent);
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassClock .gc-tile,
+html[data-day-theme-hdr="on"] .MMM-GlassClock.gc-light .gc-tile {
+  border-color: color-mix(in srgb, var(--day-dot) 45%, transparent);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.34), color-mix(in srgb, var(--day-glow) 50%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 12px rgba(20, 30, 50, 0.18);
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassTempest .forecast,
+html[data-day-theme-hdr="on"] .MMM-GlassTempest.gt-light .forecast {
+  background: color-mix(in srgb, var(--day-dot) 28%, transparent);
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .MMM-GlassTempest .forecast-day,
+html[data-day-theme-hdr="on"] .MMM-GlassTempest.gt-light .forecast-day {
+  border-color: color-mix(in srgb, var(--day-dot) 45%, transparent);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 3px rgba(20, 30, 50, 0.2);
+}
+
+/* Calendar window (blurred and "pi" versions), its sheet and today's cell */
+html[data-day-theme-hdr="on"] body.mm-day .gmc-window,
+html[data-day-theme-hdr="on"] body.mm-day .gmc-window.gmc-pi {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)) padding-box,
+    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--day-glow) 45%, transparent), transparent 70%) padding-box,
+    linear-gradient(color-mix(in srgb, var(--day-bg) 60%, transparent), color-mix(in srgb, var(--day-bg) 60%, transparent)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--day-dot) 85%, white), color-mix(in srgb, var(--day-dot) 45%, white) 40%, color-mix(in srgb, var(--day-dot) 45%, white) 60%, color-mix(in srgb, var(--day-dot) 80%, white)) border-box;
+  box-shadow: 0 22px 60px color-mix(in srgb, var(--day-dot) 30%, rgba(20, 30, 50, 0.35));
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .gmc-titlebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+  border-bottom-color: color-mix(in srgb, var(--day-dot) 35%, transparent);
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .gmc-sheet {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--day-dot) 30%, transparent);
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .gmc-day.gmc-other-month {
+  background: rgba(20, 30, 50, 0.07);
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .gmc-day.gmc-today {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.35), color-mix(in srgb, var(--day-glow) 60%, transparent));
+}
+
+html[data-day-theme-hdr="on"] body.mm-day .MMM-DayTheme .dt-preview-button {
+  border-color: color-mix(in srgb, var(--day-dot) 60%, white);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.28), color-mix(in srgb, var(--day-bg) 60%, transparent));
+}

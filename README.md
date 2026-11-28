@@ -74,6 +74,8 @@ for the whole page so the colors change at sunrise and sunset:
 | `nightColors` | `{}` | A dark base color for any night, e.g. `{ sat: "#14123a" }`; its hue leads that night's washes and circles |
 | `dayparts` | `{ morning: 5, afternoon: 12, evening: 17, night: 21 }` | Hour each part of the day starts |
 | `updateInterval` | `60000` | How often it checks the time, ms |
+| `hdr` | `false` | `true` for an HDR display: deeper daytime colors, tinted glass cards with colored edges, and firmer text, so nothing turns white-on-white. Night is unchanged |
+| `hdrLightness` | `70` | With `hdr`, how light the daytime page is, 50–90. Lower it if days still look washed out, raise it for a paler look |
 | `previewButton` | `true` | Show the theme preview button (needs a `position`) |
 | `previewTimeout` | `120` | Seconds without a tap before the preview goes back to live |
 

@@ -35,6 +35,8 @@ Module.register("MMM-DayTheme", {
     night: true, // dark version of the day's color from sunset to sunrise; false keeps custom.css at night
     nightColors: {}, // optional dark base color per day, e.g. { sat: "#14123a" }; otherwise made from the pastel
     dayparts: { morning: 5, afternoon: 12, evening: 17, night: 21 }, // start hour of each part
+    hdr: false, // true for an HDR display: deeper daytime colors and tinted (not white) glass cards
+    hdrLightness: 70, // with hdr: how light the daytime page is, 50-90 (lower = deeper color)
     updateInterval: 60 * 1000,
     previewButton: true, // with a position (e.g. "bottom_left"), shows a button that steps through every theme
     previewTimeout: 120 // seconds without a tap before the preview goes back to the live theme
@@ -149,12 +151,14 @@ Module.register("MMM-DayTheme", {
     const root = document.documentElement;
     const day = DT_DAY_KEYS[this.preview ? this.preview.dayIndex : now.getDay()];
     const colors = Object.assign({}, this.defaults.colors, this.config.colors);
-    const shades = dtDayShades(colors[day]);
+    const hdr = this.config.hdr === true;
+    const shades = dtDayShades(colors[day], hdr ? this.config.hdrLightness : false);
 
     root.dataset.day = day;
     root.dataset.daypart = this.daypart(now.getHours());
     root.dataset.dayThemeWhen = String(this.config.applyWhen).toLowerCase() === "always" ? "always" : "day";
     root.dataset.dayThemeNight = this.config.night === false ? "off" : "on";
+    root.dataset.dayThemeHdr = hdr ? "on" : "off";
     if (shades) {
       root.style.setProperty("--day-bg", shades.bg);
       root.style.setProperty("--day-glow", shades.glow);
@@ -169,10 +173,20 @@ Module.register("MMM-DayTheme", {
 
 /* From one pastel, make the page color plus two deeper shades of the same hue:
    "glow" for the soft color washes and "dot" for the circles the glass cards blur. */
-function dtDayShades(hex) {
+function dtDayShades(hex, hdrLightness = false) {
   const rgb = dtParseHex(hex);
   if (!rgb) return null;
   const [h, s] = dtRgbToHsl(rgb);
+  if (hdrLightness !== false) {
+    // HDR pushes anything near white to full brightness, so the page drops to a mid-light
+    // tone of the same hue and the shades go deeper with it.
+    const l = Math.min(90, Math.max(50, Number(hdrLightness) || 70));
+    return {
+      bg: dtHslString(h, Math.min(100, Math.max(s, 40) + 5), l),
+      glow: dtHslString(h, Math.min(100, Math.max(s, 50) + 10), l - 10),
+      dot: dtHslString(h, Math.min(100, Math.max(s, 55) + 15), l - 22)
+    };
+  }
   return {
     bg: hex,
     glow: dtHslString(h, Math.min(100, Math.max(s, 45) + 10), 84),

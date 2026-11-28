@@ -128,3 +128,29 @@ test("while previewing, the previewed day's colors are used", () => {
   assert.equal(root.dataset.day, "tue");
   assert.equal(props["--day-bg"], "#FCE7DC");
 });
+
+test("hdr: true deepens the day colors and is written to the page", () => {
+  const { m, root, props } = setup({ hdr: true });
+  m.apply(new Date(2026, 10, 28, 10)); // Saturday
+  assert.equal(root.dataset.dayThemeHdr, "on");
+  const bg = /hsl\((\d+) (\d+)% (\d+)%\)/.exec(props["--day-bg"]);
+  assert.ok(bg, props["--day-bg"]);
+  assert.ok(Number(bg[3]) <= 80, "page is no longer near-white");
+  assert.ok(Number(bg[1]) > 215 && Number(bg[1]) < 235, "keeps the periwinkle hue");
+  const plain = setup();
+  plain.m.apply(new Date(2026, 10, 28, 10));
+  assert.equal(plain.root.dataset.dayThemeHdr, "off");
+  assert.equal(plain.props["--day-bg"], "#E2E8F8");
+});
+
+test("hdrLightness sets how deep the HDR page is, within 50-90", () => {
+  const light = (cfg) => {
+    const { m, props } = setup(Object.assign({ hdr: true }, cfg));
+    m.apply(new Date(2026, 10, 28, 10));
+    return Number(/(\d+)%\)$/.exec(props["--day-bg"])[1]);
+  };
+  assert.equal(light({}), 70);
+  assert.equal(light({ hdrLightness: 62 }), 62);
+  assert.equal(light({ hdrLightness: 20 }), 50);
+  assert.equal(light({ hdrLightness: 99 }), 90);
+});
