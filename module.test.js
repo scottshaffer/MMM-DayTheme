@@ -144,13 +144,37 @@ test("hdr: true deepens the day colors and is written to the page", () => {
 });
 
 test("hdrLightness sets how deep the HDR page is, within 50-90", () => {
-  const light = (cfg) => {
+  const light = (cfg, date = new Date(2026, 10, 28, 10)) => {
     const { m, props } = setup(Object.assign({ hdr: true }, cfg));
-    m.apply(new Date(2026, 10, 28, 10));
+    m.apply(date);
     return Number(/(\d+)%\)$/.exec(props["--day-bg"])[1]);
   };
-  assert.equal(light({}), 70);
-  assert.equal(light({ hdrLightness: 62 }), 62);
-  assert.equal(light({ hdrLightness: 20 }), 50);
-  assert.equal(light({ hdrLightness: 99 }), 90);
+  assert.ok(light({}) >= 68); // Saturday's periwinkle already sits near the shared brightness
+  assert.ok(light({ hdrLightness: 62 }) < light({}));
+  assert.equal(light({ hdrLightness: 20 }), light({ hdrLightness: 50 }));
+  assert.equal(light({ hdrLightness: 99 }), light({ hdrLightness: 90 }));
+});
+
+test("HDR evens out brightness: Thursday's cyan is pulled darker than Saturday's blue", () => {
+  const bgL = (date) => {
+    const { m, props } = setup({ hdr: true });
+    m.apply(date);
+    return Number(/(\d+)%\)$/.exec(props["--day-bg"])[1]);
+  };
+  const thu = bgL(new Date(2026, 11, 3, 10));
+  const sat = bgL(new Date(2026, 10, 28, 10));
+  assert.ok(thu <= sat - 6, `thu ${thu} sat ${sat}`);
+});
+
+test("hdrLightness can be set per day", () => {
+  const bgL = (cfg, date) => {
+    const { m, props } = setup(Object.assign({ hdr: true }, cfg));
+    m.apply(date);
+    return Number(/(\d+)%\)$/.exec(props["--day-bg"])[1]);
+  };
+  const thu = new Date(2026, 11, 3, 10);
+  const sat = new Date(2026, 10, 28, 10);
+  assert.ok(bgL({ hdrLightness: { thu: 60 } }, thu) < bgL({}, thu));
+  assert.equal(bgL({ hdrLightness: { thu: 60 } }, sat), bgL({}, sat)); // other days keep the default
+  assert.equal(bgL({ hdrLightness: { default: 62 } }, sat), bgL({ hdrLightness: 62 }, sat));
 });

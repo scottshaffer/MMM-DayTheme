@@ -36,7 +36,7 @@ Module.register("MMM-DayTheme", {
     nightColors: {}, // optional dark base color per day, e.g. { sat: "#14123a" }; otherwise made from the pastel
     dayparts: { morning: 5, afternoon: 12, evening: 17, night: 21 }, // start hour of each part
     hdr: false, // true for an HDR display: deeper daytime colors and tinted (not white) glass cards
-    hdrLightness: 70, // with hdr: how light the daytime page is, 50-90 (lower = deeper color)
+    hdrLightness: 70, // with hdr: how light the daytime page is, 50-90 (lower = deeper); or per day, e.g. { thu: 62 }
     updateInterval: 60 * 1000,
     previewButton: true, // with a position (e.g. "bottom_left"), shows a button that steps through every theme
     previewTimeout: 120 // seconds without a tap before the preview goes back to the live theme
@@ -152,7 +152,10 @@ Module.register("MMM-DayTheme", {
     const day = DT_DAY_KEYS[this.preview ? this.preview.dayIndex : now.getDay()];
     const colors = Object.assign({}, this.defaults.colors, this.config.colors);
     const hdr = this.config.hdr === true;
-    const shades = dtDayShades(colors[day], hdr ? this.config.hdrLightness : false);
+    // hdrLightness is one number for every day, or per day: { thu: 62, default: 70 }
+    const hl = this.config.hdrLightness;
+    const dayLightness = hl && typeof hl === "object" ? (hl[day] ?? hl.default ?? 70) : hl;
+    const shades = dtDayShades(colors[day], hdr ? dayLightness : false);
 
     root.dataset.day = day;
     root.dataset.daypart = this.daypart(now.getHours());
@@ -180,11 +183,18 @@ function dtDayShades(hex, hdrLightness = false) {
   if (hdrLightness !== false) {
     // HDR pushes anything near white to full brightness, so the page drops to a mid-light
     // tone of the same hue and the shades go deeper with it.
+    // Cyans and yellows look far brighter than blues and purples at the same HSL lightness,
+    // so each shade is pulled most of the way toward one shared brightness, and color is capped so
+    // nothing glares.
     const l = Math.min(90, Math.max(50, Number(hdrLightness) || 70));
+    const shade = (sat, light) => {
+      const sc = Math.min(sat, 60);
+      return dtHslString(h, sc, dtEvenLightness(h, sc, light));
+    };
     return {
-      bg: dtHslString(h, Math.min(100, Math.max(s, 40) + 5), l),
-      glow: dtHslString(h, Math.min(100, Math.max(s, 50) + 10), l - 10),
-      dot: dtHslString(h, Math.min(100, Math.max(s, 55) + 15), l - 22)
+      bg: shade(Math.max(s, 40) + 5, l),
+      glow: shade(Math.max(s, 50) + 10, l - 10),
+      dot: shade(Math.max(s, 55) + 15, l - 22)
     };
   }
   return {
@@ -219,6 +229,39 @@ function dtNightShades(dayHex, nightHex) {
     dot2: dtHslString(hc + a, Math.min(s + 5, 85), 64),
     dot3: dtHslString(hc + b, Math.min(s + 5, 85), 62)
   };
+}
+
+/* Lightness for hue h / saturation s whose brightness sits 70% of the way (geometrically) from
+   what lightness l gives and a shared target: three quarters of a neutral grey at l, which is
+   where blues and purples already sit. Never lighter than l. */
+function dtEvenLightness(h, s, l) {
+  const lum = (light) => dtLuminance(dtHslToRgb(h, s, light));
+  const target = lum(l) ** 0.3 * (0.75 * dtLinear(l / 100)) ** 0.7;
+  if (lum(l) <= target) return l;
+  let lo = 5;
+  let hi = l;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (lum(mid) > target) hi = mid;
+    else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function dtHslToRgb(h, s, l) {
+  s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)];
+}
+
+function dtLinear(c) {
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function dtLuminance([r, g, b]) {
+  return 0.2126 * dtLinear(r) + 0.7152 * dtLinear(g) + 0.0722 * dtLinear(b);
 }
 
 function dtParseHex(hex) {
