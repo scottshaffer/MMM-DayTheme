@@ -1,25 +1,16 @@
 # MMM-DayTheme
 
-A [MagicMirror²](https://magicmirror.builders/) helper that gives the page a different background
-for each day of the week: a pastel by day and a dark version of the same color by night. It pairs
-with the liquid-glass modules
-([MMM-GlassClock](https://github.com/scottshaffer/MMM-GlassClock),
-[MMM-GlassTempest](https://github.com/scottshaffer/MMM-GlassTempest),
-[MMM-GlassMonthlyCalendar](https://github.com/scottshaffer/MMM-GlassMonthlyCalendar)):
-the background and the calendar's glass take the day's color, and switch between the pastel and
-the night version at sunrise and sunset along with the Glass modules' light and dark looks.
+A [MagicMirror²](https://magicmirror.builders/) module that gives each day of the week its own
+background color: a pastel during the day and a dark version of the same color at night. It
+switches at sunrise and sunset.
 
 ![Saturday to Friday: day on the left, night on the right](screenshots/week.jpg)
 
-| Day | Day color | Night |
-| :-- | :-- | :-- |
-| Sunday | pale sage mint `#E1F2E8` | deep forest green |
-| Monday | warm sand `#F7F1E3` | bronze |
-| Tuesday | apricot `#FCE7DC` | ember red |
-| Wednesday | misty lavender `#EDE4F5` | deep plum |
-| Thursday | ice blue `#DFF1F7` | deep teal |
-| Friday | soft buttercream `#FAF3D4` | honey gold |
-| Saturday | periwinkle `#E2E8F8` | midnight indigo |
+It's designed for the liquid-glass modules
+[MMM-GlassClock](https://github.com/scottshaffer/MMM-GlassClock),
+[MMM-GlassTempest](https://github.com/scottshaffer/MMM-GlassTempest) and
+[MMM-GlassMonthlyCalendar](https://github.com/scottshaffer/MMM-GlassMonthlyCalendar): their cards
+pick up the day's color, and they switch between light and dark together with the background.
 
 ## Install
 
@@ -28,30 +19,36 @@ cd ~/MagicMirror/modules
 git clone https://github.com/scottshaffer/MMM-DayTheme.git
 ```
 
-No `npm install` needed.
+Nothing else to install. To update later, run `git pull` in the `MMM-DayTheme` folder.
 
-## Configure
+## Set up
 
-Give it a position to get the theme preview button there; leave the position out and it works
-without showing anything:
+**1. Add the module** to the `modules` list in `config/config.js`:
 
 ```js
 {
   module: "MMM-DayTheme",
-  position: "bottom_left"
+  position: "bottom_left",   // where the theme preview button goes
+  config: {
+    previewButton: true,     // turn off once you're happy with the colors
+    colors: {
+      sun: "#E1F2E8",        // pale sage mint
+      mon: "#F7F1E3",        // warm sand
+      tue: "#FCE7DC",        // apricot
+      wed: "#EDE4F5",        // misty lavender
+      thu: "#DFF1F7",        // ice blue
+      fri: "#FAF3D4",        // soft buttercream
+      sat: "#E2E8F8"         // periwinkle
+    }
+  }
 },
 ```
 
-### Theme preview button
+These are the default colors, so you can leave out `colors` entirely or change only the days
+you want. Pick light, soft colors. The night version of each one is worked out for you.
 
-Each tap shows the next theme with the day's name on the button: Sunday day, Sunday night,
-Monday day … Saturday night (14 in all). The background and every Glass card switch with it,
-so you see exactly what that day and night will look like. The tap after Saturday night goes
-back to the live theme, as does leaving it alone for two minutes (`previewTimeout`). Turn the
-button off with `previewButton: false`.
-
-Day and night follow the page's day mode (`body.mm-day`). Have MMM-GlassMonthlyCalendar set it
-for the whole page so the colors change at sunrise and sunset:
+**2. Turn on page-wide day mode** in MMM-GlassMonthlyCalendar. The module watches for this to
+know whether it's day or night:
 
 ```js
 {
@@ -64,48 +61,69 @@ for the whole page so the colors change at sunrise and sunset:
 },
 ```
 
-### Options
+**3. Restart MagicMirror.**
 
-| Option | Default | Description |
+## Check the colors
+
+With `previewButton: true` and a `position`, a button appears on screen. Each tap shows the next
+theme and names it on the button: Sunday day, Sunday night, Monday day, through Saturday night.
+The whole screen changes, so you see exactly how each day will look. Tap once more after
+Saturday night, or wait two minutes, to go back to normal.
+
+When you're done, set `previewButton: false`. The colors keep working without the button.
+
+## HDR displays
+
+If your screen has HDR on, the pastels can look blown out and the cards can turn white-on-white.
+Add `hdr: true` to get deeper daytime colors and tinted cards with clear edges:
+
+```js
+config: {
+  hdr: true,
+  hdrLightness: 70   // 50–90: lower for deeper color, higher for paler
+}
+```
+
+If one day still looks too bright, set it on its own: `hdrLightness: { thu: 62, default: 70 }`.
+
+## All options
+
+| Option | Default | What it does |
 | :-- | :-- | :-- |
-| `colors` | the table above | Any day's color, e.g. `{ sun: "#FFE4EC" }`; days you leave out keep theirs |
-| `applyWhen` | `"day"` | `"day"`: pastel in day mode, night version otherwise. `"always"`: pastel all the time |
-| `night` | `true` | `false` keeps your custom.css background at night |
-| `nightColors` | `{}` | A dark base color for any night, e.g. `{ sat: "#14123a" }`; its hue leads that night's washes and circles |
-| `dayparts` | `{ morning: 5, afternoon: 12, evening: 17, night: 21 }` | Hour each part of the day starts |
-| `updateInterval` | `60000` | How often it checks the time, ms |
-| `hdr` | `false` | `true` for an HDR display: deeper daytime colors, tinted glass cards with colored edges, and firmer text, so nothing turns white-on-white. Night is unchanged |
-| `hdrLightness` | `70` | With `hdr`, how light the daytime page is, 50–90. Lower it if days still look washed out, raise it for a paler look. Set it per day with an object: `{ thu: 62, default: 70 }`. Cyans and yellows (Thursday, Friday, Monday, Sunday) are automatically set darker than blues and purples so every day looks about equally bright |
-| `previewButton` | `true` | Show the theme preview button (needs a `position`) |
-| `previewTimeout` | `120` | Seconds without a tap before the preview goes back to live |
+| `colors` | see above | Daytime color for each day (`sun` … `sat`) |
+| `nightColors` | made from `colors` | Pick your own dark color for a night, e.g. `{ sat: "#14123a" }` |
+| `night` | `true` | `false`: no night colors, so your own `custom.css` background shows at night |
+| `applyWhen` | `"day"` | `"always"`: show the pastel all the time instead of switching at night |
+| `hdr` | `false` | `true` for HDR screens (see above) |
+| `hdrLightness` | `70` | With `hdr`: how light days are, 50–90, or per day `{ thu: 62, default: 70 }` |
+| `previewButton` | `true` | Show the theme preview button. It also needs a `position` |
+| `previewTimeout` | `120` | Seconds before the preview goes back to normal by itself |
 
-The deeper shades for the color washes, the circles behind the glass and the whole night look
-are worked out from each pastel, so one color per day is all you set. Warm colors (sand,
-buttercream, apricot) go toward amber and rose at night rather than olive.
+## Troubleshooting
 
-## Styling your own way
+- **The night colors show all day.** Page-wide day mode isn't on. Add `dayModeScope: "page"` to
+  MMM-GlassMonthlyCalendar (step 2). Not using that calendar? Set `applyWhen: "always"`.
+- **MagicMirror shows a config error** such as "unexpected identifier". A comma is usually
+  missing. Every setting needs a comma after it except the last one in its `{ }`, and the comma
+  goes before any `// comment`.
+- **Nothing changed after editing.** Restart MagicMirror after every config or module update.
+- **No button on screen.** The module needs a `position`, and `previewButton` must be `true`.
 
-The module writes these onto `<html>`, for use in `custom.css`:
+## For CSS tinkerers
 
-| | Example |
-| :-- | :-- |
-| `data-day` | `sun` … `sat` |
-| `data-daypart` | `morning`, `afternoon`, `evening`, `night` |
-| `--day-bg`, `--day-glow`, `--day-dot` | the day's pastel and two deeper shades |
-| `--night-base`, `--night-base2`, `--night-glow` … `--night-glow3`, `--night-dot` … `--night-dot3` | the night version |
+The module writes the current day onto the page, so `custom.css` can style by day or time of day:
 
 ```css
-/* Dim the circles in the evening */
-html[data-daypart="evening"]::before { opacity: 0.3; }
+html[data-day="sat"] { /* Saturday only */ }
+html[data-daypart="evening"]::before { opacity: 0.3; }  /* morning, afternoon, evening, night */
 ```
 
-## Tests
+The colors are also available as CSS variables: `--day-bg`, `--day-glow`, `--day-dot` and
+`--night-base`, `--night-glow`, `--night-dot`.
 
-```sh
-npm test
-```
-## CREDIT
-This module was written by Claude Opus
+## Credit
+
+This module was written by Claude Opus.
 
 ## License
 
